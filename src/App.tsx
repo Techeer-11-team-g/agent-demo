@@ -2,6 +2,8 @@ import { useState, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AgentOrb } from '@/components/AgentOrb';
 import { MagneticInput } from '@/components/MagneticInput';
+import { PipelineFlow } from '@/components/PipelineFlow';
+import { ImagePipeline } from '@/components/ImagePipeline';
 
 // Catmull-Rom 스플라인 보간 (더 부드러운 곡선)
 function catmullRom(t: number, p0: number, p1: number, p2: number, p3: number): number {
@@ -69,7 +71,7 @@ interface Message {
   content: string;
 }
 
-type LayoutMode = 'default' | 'architecture';
+type LayoutMode = 'default' | 'intro' | 'architecture' | 'pipeline' | 'imagePipeline';
 
 const archDescription = `저는 Google Cloud Platform 위에 구축되었어요.
 
@@ -92,6 +94,8 @@ function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageId, setMessageId] = useState(0);
   const [layoutMode, setLayoutMode] = useState<LayoutMode>('default');
+  const [showIntroText, setShowIntroText] = useState(false);
+  const [currentPhaseDesc, setCurrentPhaseDesc] = useState('');
 
   // 이미지 줌/패닝 상태
   const [imgScale, setImgScale] = useState(1);
@@ -106,7 +110,24 @@ function App() {
     if (!textQuery.trim()) return;
 
     const query = textQuery;
+    setTextQuery('');
 
+    const isIntroQuestion = query.includes('소개') || query.includes('서비스');
+    const isArchQuestion = query.includes('어떻게 만들어') || query.includes('어떻게 만들') || query.includes('아키텍처');
+    const isPipelineQuestion = query.includes('어떻게 동작') || query.includes('에이전트');
+    const isImageQuestion = query.includes('이미지 분석') || query.includes('파이프라인') || query.includes('이미지는 어떻게');
+
+    if (isIntroQuestion) {
+      // 소개 모드: "좋아! 가보자!" 텍스트 표시 후 파이프라인으로 전환
+      setShowIntroText(true);
+      setTimeout(() => {
+        setShowIntroText(false);
+        setLayoutMode('pipeline');
+      }, 1500);
+      return;
+    }
+
+    // 기존 메시지 로직
     const userMessage: Message = {
       id: messageId,
       role: 'user',
@@ -114,9 +135,6 @@ function App() {
     };
     setMessages((prev) => [...prev, userMessage]);
     setMessageId((prev) => prev + 1);
-    setTextQuery('');
-
-    const isArchQuestion = query.includes('어떻게 만들어') || query.includes('어떻게 만들') || query.includes('아키텍처');
 
     setTimeout(() => {
       const agentMessage: Message = {
@@ -124,7 +142,11 @@ function App() {
         role: 'agent',
         content: isArchQuestion
           ? '제 아키텍처를 보여드릴게요! 제 몸속을 들여다보세요 ✨'
-          : getAgentResponse(query),
+          : isPipelineQuestion
+            ? '제 에이전트 아키텍처를 보여드릴게요! 🧠'
+            : isImageQuestion
+              ? '이미지 분석 파이프라인을 보여드릴게요! 🔬'
+              : getAgentResponse(query),
       };
       setMessages((prev) => [...prev, agentMessage]);
       setMessageId((prev) => prev + 2);
@@ -135,9 +157,30 @@ function App() {
           setImgScale(1);
           setImgPos({ x: 0, y: 0 });
         }, 600);
+      } else if (isPipelineQuestion) {
+        if (layoutMode === 'architecture') {
+          // 아키텍처 뷰에서 → 빨간 박스 영역으로 줌인 → 파이프라인 전환
+          setTimeout(() => {
+            setImgScale(2.8);
+            setImgPos({ x: 100, y: 80 });
+          }, 400);
+          setTimeout(() => {
+            setLayoutMode('pipeline');
+            setImgScale(1);
+            setImgPos({ x: 0, y: 0 });
+          }, 1400);
+        } else {
+          setTimeout(() => {
+            setLayoutMode('pipeline');
+          }, 600);
+        }
+      } else if (isImageQuestion) {
+        setTimeout(() => {
+          setLayoutMode('imagePipeline');
+        }, 600);
       }
     }, 1000);
-  }, [textQuery, messageId]);
+  }, [textQuery, messageId, layoutMode]);
 
   // 이미지 인터랙션
   const handleWheel = useCallback((e: React.WheelEvent) => {
@@ -179,7 +222,7 @@ function App() {
     <div className="relative min-h-screen bg-black overflow-hidden">
 
       <AnimatePresence mode="wait">
-        {layoutMode === 'default' ? (
+        {layoutMode === 'default' && (
           /* ===== 기본 레이아웃 ===== */
           <motion.div
             key="default"
@@ -187,9 +230,8 @@ function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
           >
-            {/* Agent Orb */}
             <motion.div
-              className="mb-8"
+              className="mb-12"
               initial={{ opacity: 0, scale: 0.15, x: '-45vw', y: '-45vh' }}
               animate={{
                 opacity: entranceKeyframes.opacity,
@@ -207,57 +249,57 @@ function App() {
               <AgentOrb state="idle" size="xl" />
             </motion.div>
 
-            {/* Messages */}
-            <div className="w-full max-w-md mb-8 min-h-[200px] max-h-[300px] overflow-y-auto">
-              <AnimatePresence mode="popLayout">
-                {messages.map((message) => (
-                  <motion.div
-                    key={message.id}
-                    className={`mb-3 ${message.role === 'user' ? 'text-right' : 'text-left'}`}
-                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                    transition={{ type: 'spring', damping: 20 }}
+            {/* "좋아! 가보자!" 인트로 텍스트 */}
+            <AnimatePresence>
+              {showIntroText && (
+                <motion.div
+                  className="absolute inset-0 flex items-center justify-center z-50"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <motion.span
+                    className="text-7xl font-bold text-white"
+                    initial={{ opacity: 0, scale: 0.8, y: 20 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 1.1, y: -20 }}
+                    transition={{ type: 'spring', stiffness: 150, damping: 15 }}
                   >
-                    <div
-                      className={`inline-block px-4 py-2.5 rounded-2xl max-w-[80%] ${
-                        message.role === 'user'
-                          ? 'bg-white/15 text-white'
-                          : 'bg-gradient-to-br from-purple-500/20 to-blue-500/20 text-white/90 border border-white/10'
-                      }`}
-                    >
-                      <p className="text-sm leading-relaxed">{message.content}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
+                    좋아! 가보자!
+                  </motion.span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {/* Input */}
             <motion.div
-              className="w-full max-w-md"
+              className="w-full max-w-2xl"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 2.2 }}
             >
               <MagneticInput
                 value={textQuery}
                 onChange={setTextQuery}
                 onSubmit={handleSubmit}
-                placeholder="에이전트에게 물어보세요..."
-                showImageButton={true}
+                placeholder="우리 서비스를 소개해 볼까?"
+                showImageButton={false}
                 showVoiceButton={false}
                 disabled={false}
+                size="large"
               />
             </motion.div>
           </motion.div>
-        ) : (
+        )}
+
+        {layoutMode === 'architecture' && (
           /* ===== 아키텍처 레이아웃 ===== */
           <motion.div
             key="architecture"
             className="relative z-10 flex min-h-screen gap-0"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
           >
             {/* 왼쪽: 아키텍처 이미지 */}
@@ -275,15 +317,8 @@ function App() {
               onPointerUp={handlePointerUp}
               onDoubleClick={handleDoubleClick}
             >
-              {/* 이미지 배경 */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: '#000000',
-                }}
-              />
+              <div className="absolute inset-0" style={{ background: '#000000' }} />
 
-              {/* 이미지 */}
               <motion.div
                 className="relative w-full h-full flex items-center justify-end py-4 pr-2"
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -302,7 +337,6 @@ function App() {
                 />
               </motion.div>
 
-              {/* 줌 안내 */}
               <motion.div
                 className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full"
                 style={{
@@ -319,7 +353,6 @@ function App() {
                 </p>
               </motion.div>
 
-              {/* 뒤로가기 버튼 */}
               <motion.button
                 className="absolute top-4 left-4 px-4 py-2 rounded-full text-xs text-white/60"
                 style={{
@@ -345,7 +378,6 @@ function App() {
               animate={{ x: 0 }}
               transition={{ type: 'spring', stiffness: 60, damping: 18, delay: 0.1 }}
             >
-              {/* Orb */}
               <motion.div
                 className="mb-10"
                 initial={{ scale: 0, opacity: 0 }}
@@ -355,7 +387,6 @@ function App() {
                 <AgentOrb state="idle" size="xl" />
               </motion.div>
 
-              {/* 설명 텍스트 */}
               <motion.div
                 className="w-full overflow-y-auto max-h-[40vh] mb-12 px-2"
                 initial={{ opacity: 0, y: 30 }}
@@ -383,7 +414,6 @@ function App() {
                 </div>
               </motion.div>
 
-              {/* 인풋 */}
               <motion.div
                 className="w-full"
                 initial={{ opacity: 0, y: 20 }}
@@ -400,6 +430,150 @@ function App() {
                   disabled={false}
                 />
               </motion.div>
+            </motion.div>
+          </motion.div>
+        )}
+
+        {layoutMode === 'pipeline' && (
+          /* ===== 파이프라인 레이아웃 ===== */
+          <motion.div
+            key="pipeline"
+            className="relative z-10 flex min-h-screen gap-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            {/* 왼쪽: 에이전트 동작 애니메이션 */}
+            <motion.div
+              className="flex-1 relative overflow-hidden"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              transition={{ type: 'spring', stiffness: 60, damping: 18 }}
+            >
+              <PipelineFlow onComplete={() => setLayoutMode('imagePipeline')} onPhaseChange={setCurrentPhaseDesc} />
+
+              <motion.button
+                className="absolute top-4 left-4 px-4 py-2 rounded-full text-xs text-white/60"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                }}
+                onClick={() => setLayoutMode('default')}
+                whileHover={{ scale: 1.05, background: 'rgba(255, 255, 255, 0.15)' }}
+                whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+              >
+                ← 돌아가기
+              </motion.button>
+            </motion.div>
+
+            {/* 오른쪽: Orb + 짧은 설명 */}
+            <motion.div
+              className="w-[400px] flex flex-col items-center justify-center py-6 pl-2 pr-16"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              transition={{ type: 'spring', stiffness: 60, damping: 18, delay: 0.1 }}
+            >
+              <motion.div
+                className="mb-16"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.4, type: 'spring', stiffness: 100, damping: 15 }}
+              >
+                <AgentOrb state="idle" size="xl" />
+              </motion.div>
+
+              <AnimatePresence mode="wait">
+                {currentPhaseDesc && (
+                  <motion.div
+                    key={currentPhaseDesc}
+                    className="flex items-center gap-4"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="w-1 h-10 rounded-full" style={{ background: 'rgba(0,188,136,0.5)' }} />
+                    <span className="text-2xl text-white/70 font-medium">{currentPhaseDesc}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          </motion.div>
+        )}
+
+        {layoutMode === 'imagePipeline' && (
+          /* ===== 이미지 분석 파이프라인 레이아웃 ===== */
+          <motion.div
+            key="imagePipeline"
+            className="relative z-10 flex min-h-screen gap-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            {/* 왼쪽: 이미지 분석 플로우차트 */}
+            <motion.div
+              className="flex-1 relative overflow-hidden"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              transition={{ type: 'spring', stiffness: 60, damping: 18 }}
+            >
+              <ImagePipeline onPhaseChange={setCurrentPhaseDesc} />
+
+              <motion.button
+                className="absolute top-4 left-4 px-4 py-2 rounded-full text-xs text-white/60"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                }}
+                onClick={() => setLayoutMode('default')}
+                whileHover={{ scale: 1.05, background: 'rgba(255, 255, 255, 0.15)' }}
+                whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+              >
+                ← 돌아가기
+              </motion.button>
+            </motion.div>
+
+            {/* 오른쪽: Orb + 짧은 설명 */}
+            <motion.div
+              className="w-[400px] flex flex-col items-center justify-center py-6 pl-2 pr-16"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              transition={{ type: 'spring', stiffness: 60, damping: 18, delay: 0.1 }}
+            >
+              <motion.div
+                className="mb-16"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.4, type: 'spring', stiffness: 100, damping: 15 }}
+              >
+                <AgentOrb state="idle" size="xl" />
+              </motion.div>
+
+              <AnimatePresence mode="wait">
+                {currentPhaseDesc && (
+                  <motion.div
+                    key={currentPhaseDesc}
+                    className="flex items-center gap-4"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="w-1 h-10 rounded-full" style={{ background: 'rgba(0,188,136,0.5)' }} />
+                    <span className="text-2xl text-white/70 font-medium">{currentPhaseDesc}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           </motion.div>
         )}

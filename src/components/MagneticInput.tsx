@@ -19,6 +19,7 @@ interface MagneticInputProps {
   className?: string;
   allowEmptySubmit?: boolean;
   minimal?: boolean;
+  size?: 'default' | 'large';
 }
 
 export function MagneticInput({
@@ -36,7 +37,9 @@ export function MagneticInput({
   className,
   allowEmptySubmit = false,
   minimal = false,
+  size = 'default',
 }: MagneticInputProps) {
+  const isLarge = size === 'large';
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -233,10 +236,11 @@ export function MagneticInput({
           placeholder={placeholder}
           disabled={disabled}
           className={cn(
-            'flex-1 py-3.5 px-3 bg-transparent',
-            'text-white text-sm placeholder:text-white/30',
+            'flex-1 bg-transparent',
+            'text-white placeholder:text-white/30',
             'focus:outline-none',
             'min-w-0',
+            isLarge ? 'py-5 px-4 text-xl' : 'py-3.5 px-3 text-sm',
             disabled && 'opacity-50'
           )}
         />
@@ -291,9 +295,10 @@ export function MagneticInput({
           type="button"
           onClick={handleSubmit}
           className={cn(
-            'mr-1.5 w-10 h-10 rounded-full relative overflow-hidden',
+            'rounded-full relative overflow-hidden',
             'flex items-center justify-center',
             'transition-all duration-300',
+            isLarge ? 'mr-2 w-14 h-14' : 'mr-1.5 w-10 h-10',
             disabled && 'opacity-50 pointer-events-none'
           )}
           style={{
@@ -322,7 +327,7 @@ export function MagneticInput({
             />
           )}
           <Send
-            size={16}
+            size={isLarge ? 22 : 16}
             className={cn(
               'relative z-10 transition-colors',
               value.trim() ? 'text-white' : 'text-white/30'
