@@ -499,64 +499,105 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
         {/* ── 화면: 출력 JSON ── */}
         <AnimatePresence mode="wait">
           {showChainOutput && (
-            <motion.div key="chain-output" className="absolute inset-0 flex flex-col items-center justify-center gap-8"
+            <motion.div key="chain-output" className="absolute inset-0 flex items-center justify-center gap-10"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <span className="text-2xl text-white/50">파싱 결과</span>
-
-              <motion.div className="rounded-3xl p-8 font-mono text-lg leading-relaxed"
-                style={{ background: 'rgba(16,185,129,0.06)', border: '2px solid rgba(16,185,129,0.25)', minWidth: 580 }}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.4 }}
+              {/* 왼쪽: 사용자 입력 */}
+              <motion.div
+                className="flex flex-col items-center gap-4"
+                initial={{ opacity: 0, x: -30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1, duration: 0.4 }}
               >
-                <span className="text-white/40">{'{'}</span>
-                <br />
-                <span className="text-white/50 ml-4">"intent":</span>
-                <span className="text-blue-400/90"> "search"</span>
-                <span className="text-white/40">,</span>
-                <br />
-                <span className="text-white/50 ml-4">"sub_intent":</span>
-                <span className="text-blue-400/90"> "new_search"</span>
-                <span className="text-white/40">,</span>
-                <br />
-                <br />
-                <span className="text-white/50 ml-4">"search_params":</span>
-                <span className="text-white/40"> {'{'}</span>
-                <br />
-                <span className="text-white/50 ml-8">"target_categories":</span>
-                <span className="text-emerald-400/90"> ["shoes"]</span>
-                <span className="text-white/40">,</span>
-                <br />
-                <span className="text-white/50 ml-8">"brand_filter":</span>
-                <span className="text-emerald-400/90"> "adidas"</span>
-                <span className="text-white/40">,</span>
-                <br />
-                <span className="text-white/50 ml-8">"color_filter":</span>
-                <span className="text-emerald-400/90"> "brown"</span>
-                <span className="text-white/40">,</span>
-                <br />
-                <span className="text-white/50 ml-8">"search_keywords":</span>
-                <span className="text-emerald-400/90"> "운동화"</span>
-                <br />
-                <span className="text-white/40 ml-4">{'}'}</span>
-                <span className="text-white/40">,</span>
-                <br />
-                <br />
-                <span className="text-white/50 ml-4">"references":</span>
-                <span className="text-white/40"> {'{'}</span>
-                <span className="text-white/50"> "type":</span>
-                <span className="text-purple-400/90"> "none"</span>
-                <span className="text-white/40"> {'}'}</span>
-                <span className="text-white/40">,</span>
-                <br />
-                <span className="text-white/50 ml-4">"confidence":</span>
-                <span className="text-amber-400/90"> 0.95</span>
-                <br />
-                <span className="text-white/40">{'}'}</span>
+                <span className="text-xl text-white/50">사용자 입력</span>
+                <div
+                  className="rounded-2xl px-8 py-6"
+                  style={{
+                    background: 'rgba(255,255,255,0.06)',
+                    border: '2px solid rgba(255,255,255,0.15)',
+                  }}
+                >
+                  <span className="text-2xl text-white/90 font-medium">
+                    "아디다스 브라운 운동화 찾아줘"
+                  </span>
+                </div>
+              </motion.div>
+
+              {/* 화살표 */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.3, duration: 0.4 }}
+              >
+                <svg width="80" height="40" viewBox="0 0 80 40">
+                  <motion.line
+                    x1="0" y1="20" x2="55" y2="20"
+                    stroke="rgba(16,185,129,0.6)"
+                    strokeWidth="3"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ delay: 0.4, duration: 0.5 }}
+                  />
+                  <motion.polygon
+                    points="50,10 75,20 50,30"
+                    fill="rgba(16,185,129,0.6)"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.8, duration: 0.3 }}
+                  />
+                </svg>
+              </motion.div>
+
+              {/* 오른쪽: 파싱 결과 */}
+              <motion.div
+                className="flex flex-col items-center gap-4"
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5, duration: 0.4 }}
+              >
+                <span className="text-xl text-white/50">파싱 결과</span>
+                <div className="rounded-2xl p-6 font-mono text-base leading-relaxed"
+                  style={{ background: 'rgba(16,185,129,0.06)', border: '2px solid rgba(16,185,129,0.25)' }}
+                >
+                  <span className="text-white/40">{'{'}</span>
+                  <br />
+                  <span className="text-white/50 ml-4">"intent":</span>
+                  <span className="text-blue-400/90"> "search"</span>
+                  <span className="text-white/40">,</span>
+                  <br />
+                  <span className="text-white/50 ml-4">"sub_intent":</span>
+                  <span className="text-blue-400/90"> "new_search"</span>
+                  <span className="text-white/40">,</span>
+                  <br />
+                  <span className="text-white/50 ml-4">"search_params":</span>
+                  <span className="text-white/40"> {'{'}</span>
+                  <br />
+                  <span className="text-white/50 ml-8">"target_categories":</span>
+                  <span className="text-emerald-400/90"> ["shoes"]</span>
+                  <span className="text-white/40">,</span>
+                  <br />
+                  <span className="text-white/50 ml-8">"brand_filter":</span>
+                  <span className="text-emerald-400/90"> "adidas"</span>
+                  <span className="text-white/40">,</span>
+                  <br />
+                  <span className="text-white/50 ml-8">"color_filter":</span>
+                  <span className="text-emerald-400/90"> "brown"</span>
+                  <span className="text-white/40">,</span>
+                  <br />
+                  <span className="text-white/50 ml-8">"search_keywords":</span>
+                  <span className="text-emerald-400/90"> "운동화"</span>
+                  <br />
+                  <span className="text-white/40 ml-4">{'}'}</span>
+                  <span className="text-white/40">,</span>
+                  <br />
+                  <span className="text-white/50 ml-4">"confidence":</span>
+                  <span className="text-amber-400/90"> 0.95</span>
+                  <br />
+                  <span className="text-white/40">{'}'}</span>
+                </div>
               </motion.div>
             </motion.div>
           )}
