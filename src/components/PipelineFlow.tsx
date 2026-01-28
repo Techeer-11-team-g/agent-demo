@@ -366,31 +366,54 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
         {/* ── 화면: LangChain Chain 타이틀 + 수식 ── */}
         <AnimatePresence mode="wait">
           {showChainTitle && (
-            <motion.div key="chain-title" className="absolute inset-0 flex flex-col items-center justify-center gap-12"
+            <motion.div key="chain-title" className="absolute inset-0 flex flex-col items-center justify-center"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <div className="flex items-center gap-8">
-                <img src="/langchain.png" alt="LangChain" className="h-28 object-contain" draggable={false} />
-                <span className="text-2xl text-white/30">+</span>
-                <img src="/openai.png" alt="OpenAI" className="h-20 object-contain" draggable={false} />
-              </div>
-
-              <motion.div className="flex flex-col items-center gap-6"
-                initial={{ opacity: 0, y: 20 }}
+              {/* 메인 오케스트라 타이틀 */}
+              <motion.span
+                className="text-5xl text-white font-bold mb-8"
+                initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.5 }}
+                transition={{ delay: 0.1, duration: 0.4 }}
               >
-                <span className="text-4xl text-white/80 font-medium">체이닝을 통한 자연어 파싱</span>
-                <motion.div className="rounded-2xl px-10 py-6 mt-4"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)' }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5, duration: 0.4 }}
+                메인 오케스트라
+              </motion.span>
+
+              {/* 박스 컨테이너 */}
+              <motion.div
+                className="rounded-3xl p-12 flex flex-col items-center gap-10"
+                style={{
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '2px solid rgba(255,255,255,0.15)',
+                  minWidth: 700,
+                }}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2, duration: 0.4 }}
+              >
+                <div className="flex items-center gap-8">
+                  <img src="/langchain.png" alt="LangChain" className="h-28 object-contain" draggable={false} />
+                  <span className="text-2xl text-white/30">+</span>
+                  <img src="/openai.png" alt="OpenAI" className="h-20 object-contain" draggable={false} />
+                </div>
+
+                <motion.div className="flex flex-col items-center gap-6"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4, duration: 0.5 }}
                 >
-                  <span className="text-3xl text-white/60 font-mono">chain = prompt | llm | parser</span>
+                  <span className="text-4xl text-white/80 font-medium">체이닝을 통한 자연어 파싱</span>
+                  <motion.div className="rounded-2xl px-10 py-6 mt-4"
+                    style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)' }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.6, duration: 0.4 }}
+                  >
+                    <span className="text-3xl text-white/60 font-mono">chain = prompt | llm | parser</span>
+                  </motion.div>
                 </motion.div>
               </motion.div>
             </motion.div>
