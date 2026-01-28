@@ -21,10 +21,10 @@ type Phase =
   | 'pipeline-appear';
 
 const PHASES: Phase[] = [
+  'question',
   'input-appear',
   'intent-detect',
   'wrong-intent',
-  'question',
   'chain-title',
   'chain-boxes',
   'chain-output',
@@ -42,7 +42,7 @@ const PHASES: Phase[] = [
 function pi(p: Phase) { return PHASES.indexOf(p); }
 
 function currentStep(p: Phase): number {
-  if (pi(p) <= pi('question')) return 0;
+  if (pi(p) <= pi('wrong-intent')) return 0;
   if (pi(p) <= pi('chain-output')) return 1;
   if (pi(p) <= pi('agent-routed')) return 2;
   return 3;
