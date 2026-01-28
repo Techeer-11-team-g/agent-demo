@@ -156,12 +156,13 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
       <AnimatePresence>
         {showMainFlow && (
           <motion.div
-            className="flex items-center gap-12"
+            className="absolute inset-0 flex items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
           >
+            <div className="flex items-center gap-12">
             {/* 사용자 명령 텍스트 */}
             <motion.div
               className="rounded-3xl px-12 py-8"
@@ -310,6 +311,7 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
                   </motion.span>
                 )}
               </AnimatePresence>
+            </div>
             </div>
           </motion.div>
         )}
