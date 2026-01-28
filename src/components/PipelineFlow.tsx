@@ -423,80 +423,109 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
         {/* ── 화면: Chain 박스들 (Prompt → LLM → Parser) ── */}
         <AnimatePresence mode="wait">
           {showChainBoxes && (
-            <motion.div key="chain-boxes" className="absolute inset-0 flex flex-col items-center justify-center gap-10"
+            <motion.div key="chain-boxes" className="absolute inset-0 flex flex-col items-center justify-center"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <span className="text-3xl text-white/60 font-mono mb-4">chain = prompt | llm | parser</span>
+              {/* 메인 오케스트라 타이틀 */}
+              <motion.span
+                className="text-5xl text-white font-bold mb-8"
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, duration: 0.4 }}
+              >
+                메인 오케스트라
+              </motion.span>
 
-              <div className="flex items-stretch gap-6">
-                {/* Prompt */}
-                <motion.div className="flex flex-col items-center gap-4 rounded-3xl p-8"
-                  style={{ width: 260, background: 'rgba(255,255,255,0.04)', border: '2px solid rgba(255,255,255,0.12)' }}
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1, duration: 0.4 }}
-                >
-                  <span className="text-3xl text-white/85 font-semibold">Prompt</span>
-                  <div className="rounded-xl px-6 py-4 mt-2" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)' }}>
-                    <span className="text-lg text-amber-400/80 font-mono text-center block">
-                      "패션<br />어시스턴트<br />입니다"
-                    </span>
-                  </div>
-                </motion.div>
+              {/* 박스 컨테이너 */}
+              <motion.div
+                className="rounded-3xl p-10 flex flex-col items-center gap-8"
+                style={{
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '2px solid rgba(255,255,255,0.15)',
+                }}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2, duration: 0.4 }}
+              >
+                {/* 랭체인 + 오픈AI 이미지 */}
+                <div className="flex items-center gap-6 mb-4">
+                  <img src="/langchain.png" alt="LangChain" className="h-16 object-contain" draggable={false} />
+                  <span className="text-xl text-white/30">+</span>
+                  <img src="/openai.png" alt="OpenAI" className="h-12 object-contain" draggable={false} />
+                </div>
 
-                {/* 화살표 */}
-                <motion.div className="flex items-center"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.25, duration: 0.3 }}
-                >
-                  <span className="text-4xl text-white/20">→</span>
-                </motion.div>
+                <span className="text-2xl text-white/60 font-mono mb-4">chain = prompt | llm | parser</span>
 
-                {/* LLM */}
-                <motion.div className="flex flex-col items-center gap-4 rounded-3xl p-8"
-                  style={{ width: 260, background: 'rgba(255,255,255,0.04)', border: '2px solid rgba(255,255,255,0.12)' }}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3, duration: 0.4 }}
-                >
-                  <span className="text-3xl text-white/85 font-semibold">LLM</span>
-                  <span className="text-xl text-white/50">(GPT-4o)</span>
-                  <div className="rounded-xl px-6 py-4 mt-2" style={{ background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.25)' }}>
-                    <span className="text-lg text-blue-400/90 font-mono text-center block">
-                      Function<br />Calling
-                    </span>
-                  </div>
-                </motion.div>
+                <div className="flex items-stretch gap-5">
+                  {/* Prompt */}
+                  <motion.div className="flex flex-col items-center gap-3 rounded-2xl p-6"
+                    style={{ width: 220, background: 'rgba(255,255,255,0.04)', border: '2px solid rgba(255,255,255,0.12)' }}
+                    initial={{ opacity: 0, x: -30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.3, duration: 0.4 }}
+                  >
+                    <span className="text-2xl text-white/85 font-semibold">Prompt</span>
+                    <div className="rounded-xl px-5 py-3 mt-2" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)' }}>
+                      <span className="text-base text-amber-400/80 font-mono text-center block">
+                        "패션<br />어시스턴트<br />입니다"
+                      </span>
+                    </div>
+                  </motion.div>
 
-                {/* 화살표 */}
-                <motion.div className="flex items-center"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.45, duration: 0.3 }}
-                >
-                  <span className="text-4xl text-white/20">→</span>
-                </motion.div>
+                  {/* 화살표 */}
+                  <motion.div className="flex items-center"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.4, duration: 0.3 }}
+                  >
+                    <span className="text-3xl text-white/20">→</span>
+                  </motion.div>
 
-                {/* Parser */}
-                <motion.div className="flex flex-col items-center gap-4 rounded-3xl p-8"
-                  style={{ width: 260, background: 'rgba(255,255,255,0.04)', border: '2px solid rgba(255,255,255,0.12)' }}
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.5, duration: 0.4 }}
-                >
-                  <span className="text-3xl text-white/85 font-semibold">Parser</span>
-                  <span className="text-xl text-white/50">(Pydantic)</span>
-                  <div className="rounded-xl px-6 py-4 mt-2" style={{ background: 'rgba(168,85,247,0.1)', border: '1px solid rgba(168,85,247,0.25)' }}>
-                    <span className="text-lg text-purple-400/90 font-mono text-center block">
-                      JSON →<br />객체변환
-                    </span>
-                  </div>
-                </motion.div>
-              </div>
+                  {/* LLM */}
+                  <motion.div className="flex flex-col items-center gap-3 rounded-2xl p-6"
+                    style={{ width: 220, background: 'rgba(255,255,255,0.04)', border: '2px solid rgba(255,255,255,0.12)' }}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.45, duration: 0.4 }}
+                  >
+                    <span className="text-2xl text-white/85 font-semibold">LLM</span>
+                    <span className="text-lg text-white/50">(GPT-4o)</span>
+                    <div className="rounded-xl px-5 py-3 mt-2" style={{ background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.25)' }}>
+                      <span className="text-base text-blue-400/90 font-mono text-center block">
+                        Function<br />Calling
+                      </span>
+                    </div>
+                  </motion.div>
+
+                  {/* 화살표 */}
+                  <motion.div className="flex items-center"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.55, duration: 0.3 }}
+                  >
+                    <span className="text-3xl text-white/20">→</span>
+                  </motion.div>
+
+                  {/* Parser */}
+                  <motion.div className="flex flex-col items-center gap-3 rounded-2xl p-6"
+                    style={{ width: 220, background: 'rgba(255,255,255,0.04)', border: '2px solid rgba(255,255,255,0.12)' }}
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.6, duration: 0.4 }}
+                  >
+                    <span className="text-2xl text-white/85 font-semibold">Parser</span>
+                    <span className="text-lg text-white/50">(Pydantic)</span>
+                    <div className="rounded-xl px-5 py-3 mt-2" style={{ background: 'rgba(168,85,247,0.1)', border: '1px solid rgba(168,85,247,0.25)' }}>
+                      <span className="text-base text-purple-400/90 font-mono text-center block">
+                        JSON →<br />객체변환
+                      </span>
+                    </div>
+                  </motion.div>
+                </div>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
