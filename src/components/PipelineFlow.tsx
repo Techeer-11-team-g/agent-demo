@@ -405,16 +405,6 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              {/* 메인 오케스트라 타이틀 */}
-              <motion.span
-                className="text-5xl text-white font-bold mb-8"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1, duration: 0.4 }}
-              >
-                메인 오케스트라
-              </motion.span>
-
               {/* 박스 컨테이너 */}
               <motion.div
                 className="rounded-3xl p-10 flex flex-col items-center gap-8"
