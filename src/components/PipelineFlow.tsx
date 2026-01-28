@@ -725,29 +725,33 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
           )}
         </AnimatePresence>
 
-        {/* ── Step 2: 결과 + 화살표 + 에이전트 ── */}
+        {/* ── Step 2: MainOrchestrator + 서브 에이전트 ── */}
         <AnimatePresence>
           {showResults && (
-            <motion.div key="step2" className="absolute inset-0 flex flex-col items-center justify-center gap-16"
+            <motion.div key="step2" className="absolute inset-0 flex flex-col items-center justify-center gap-8"
               initial={{ opacity: 0 }}
               animate={phase === 'step3-exit' ? { opacity: 0 } : { opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              {/* 결과 태그 */}
-              <motion.div className="flex gap-6">
-                {RESULT_TAGS.map((tag, i) => (
-                  <motion.div key={tag.key}
-                    className="flex items-center gap-4 px-10 py-5 rounded-2xl"
-                    style={{ background: 'rgba(255,255,255,0.04)', border: `2px solid ${tag.color}30` }}
-                    initial={{ opacity: 0, y: -20, scale: 0.8 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ delay: i * 0.15, type: 'spring', stiffness: 120, damping: 14 }}
-                  >
-                    <span className="text-2xl text-white/70">{tag.key}:</span>
-                    <span className="text-3xl font-mono font-semibold" style={{ color: tag.color }}>{tag.value}</span>
-                  </motion.div>
-                ))}
+              {/* 상단: MainOrchestrator */}
+              <motion.div
+                className="rounded-3xl px-12 py-6 flex flex-col items-center gap-3"
+                style={{
+                  background: 'rgba(168,85,247,0.1)',
+                  border: '3px solid rgba(168,85,247,0.5)',
+                  boxShadow: '0 0 40px rgba(168,85,247,0.2)',
+                }}
+                initial={{ opacity: 0, y: -30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, duration: 0.4 }}
+              >
+                <span className="text-3xl text-purple-400 font-bold">MainOrchestrator</span>
+                <div className="flex gap-4 text-lg text-white/50">
+                  <span>intent: search</span>
+                  <span>•</span>
+                  <span>confidence: 0.95</span>
+                </div>
               </motion.div>
 
               {/* 화살표 */}
@@ -756,13 +760,13 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
                   <motion.div className="flex justify-center"
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
                   >
-                    <svg width="1100" height="120" viewBox="0 0 1100 120">
+                    <svg width="1100" height="100" viewBox="0 0 1100 100">
                       {AGENTS.map((agent, i) => {
                         const isTarget = agent.key === ROUTED;
                         const cx = 137 + i * 275;
                         return (
                           <motion.g key={agent.key}>
-                            <motion.line x1="550" y1="0" x2={cx} y2="104"
+                            <motion.line x1="550" y1="0" x2={cx} y2="84"
                               stroke={isTarget ? agent.color : 'rgba(255,255,255,0.1)'}
                               strokeWidth={isTarget ? 4 : 2}
                               strokeDasharray={isTarget ? undefined : '10 7'}
@@ -770,7 +774,7 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
                               animate={{ pathLength: 1, opacity: 1 }}
                               transition={{ duration: 0.4, delay: i * 0.08 }}
                             />
-                            <motion.polygon points={`${cx - 9},${90} ${cx},${112} ${cx + 9},${90}`}
+                            <motion.polygon points={`${cx - 9},${70} ${cx},${92} ${cx + 9},${70}`}
                               fill={isTarget ? agent.color : 'rgba(255,255,255,0.1)'}
                               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 + i * 0.08 }}
                             />
@@ -782,20 +786,20 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
                 )}
               </AnimatePresence>
 
-              {/* 에이전트 카드 */}
+              {/* 하단: 에이전트 카드 */}
               <AnimatePresence>
                 {showAgents && (
-                  <motion.div className="flex gap-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+                  <motion.div className="flex gap-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
                     {AGENTS.map((agent, i) => {
                       const isTarget = agent.key === ROUTED;
                       return (
                         <motion.div key={agent.key}
-                          className="relative flex flex-col items-center gap-4 rounded-3xl px-8 py-10"
+                          className="relative flex flex-col items-center gap-3 rounded-2xl px-6 py-6"
                           style={{
-                            width: 260,
-                            background: isRouted && isTarget ? `${agent.color}12` : 'rgba(255,255,255,0.03)',
-                            border: `2px solid ${isRouted && isTarget ? `${agent.color}50` : 'rgba(255,255,255,0.08)'}`,
-                            boxShadow: isRouted && isTarget ? `0 0 60px ${agent.color}20` : 'none',
+                            width: 200,
+                            background: isRouted && isTarget ? `${agent.color}15` : 'rgba(255,255,255,0.03)',
+                            border: `2px solid ${isRouted && isTarget ? `${agent.color}60` : 'rgba(255,255,255,0.08)'}`,
+                            boxShadow: isRouted && isTarget ? `0 0 40px ${agent.color}30` : 'none',
                           }}
                           initial={{ opacity: 0, y: 20, scale: 0.9 }}
                           animate={{
@@ -805,33 +809,21 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
                           }}
                           transition={{ delay: i * 0.1, type: 'spring', stiffness: 120, damping: 14 }}
                         >
-                          <span className="text-7xl">{agent.icon}</span>
-                          <span className="text-2xl font-semibold text-center"
+                          <span className="text-5xl">{agent.icon}</span>
+                          <span className="text-xl font-semibold text-center"
                             style={{ color: isRouted && isTarget ? agent.color : 'rgba(255,255,255,0.85)' }}
                           >{agent.label}</span>
-                          <span className="text-lg text-white/60">{agent.desc}</span>
+                          <span className="text-sm text-white/50">{agent.desc}</span>
 
-                          {/* SearchAgent 선택 시 adidas 이미지 */}
-                          <AnimatePresence>
-                            {isRouted && isTarget && agent.key === 'search' && (
-                              <motion.img src="/adidas.png" alt="검색 결과"
-                                className="mt-4 h-64 object-contain drop-shadow-2xl"
-                                draggable={false}
-                                initial={{ opacity: 0, scale: 0.7, y: 20 }}
-                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                transition={{ type: 'spring', stiffness: 150, damping: 15, delay: 0.5 }}
-                              />
-                            )}
-                          </AnimatePresence>
-
+                          {/* SearchAgent 선택 시 체크 */}
                           <AnimatePresence>
                             {isRouted && isTarget && (
-                              <motion.div className="absolute -top-4 -right-4 w-14 h-14 rounded-full flex items-center justify-center"
-                                style={{ background: agent.color, boxShadow: `0 0 25px ${agent.color}60` }}
+                              <motion.div className="absolute -top-3 -right-3 w-10 h-10 rounded-full flex items-center justify-center"
+                                style={{ background: agent.color, boxShadow: `0 0 20px ${agent.color}60` }}
                                 initial={{ scale: 0 }} animate={{ scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.3 }}
                               >
-                                <svg width="24" height="24" viewBox="0 0 12 12" fill="none">
+                                <svg width="20" height="20" viewBox="0 0 12 12" fill="none">
                                   <path d="M2.5 6L5 8.5L9.5 3.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                                 </svg>
                               </motion.div>
@@ -839,8 +831,8 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
                           </AnimatePresence>
 
                           {isRouted && isTarget && (
-                            <motion.div className="absolute inset-[-6px] rounded-3xl pointer-events-none"
-                              style={{ border: `3px solid ${agent.color}` }}
+                            <motion.div className="absolute inset-[-4px] rounded-2xl pointer-events-none"
+                              style={{ border: `2px solid ${agent.color}` }}
                               animate={{ opacity: [0.4, 0.8, 0.4] }}
                               transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
                             />
