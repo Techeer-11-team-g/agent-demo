@@ -10,6 +10,7 @@ type Phase =
   | 'chain-title'
   | 'chain-boxes'
   | 'chain-output'
+  | 'orchestrator-intro'
   | 'results-appear'
   | 'arrows-flow'
   | 'agents-appear'
@@ -28,6 +29,7 @@ const PHASES: Phase[] = [
   'chain-title',
   'chain-boxes',
   'chain-output',
+  'orchestrator-intro',
   'results-appear',
   'agents-appear',
   'arrows-flow',
@@ -71,6 +73,7 @@ const PHASE_DESC: Record<Phase, string> = {
   'chain-title': 'LangChain + OpenAI',
   'chain-boxes': '체이닝 파이프라인',
   'chain-output': '파싱 결과',
+  'orchestrator-intro': 'MainOrchestrator',
   'results-appear': '분류 결과',
   'arrows-flow': '에이전트 선택',
   'agents-appear': '4개 에이전트',
@@ -131,6 +134,7 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
   const showChainTitle = phase === 'chain-title';
   const showChainBoxes = phase === 'chain-boxes';
   const showChainOutput = phase === 'chain-output';
+  const showOrchestratorIntro = phase === 'orchestrator-intro';
   const showResults = p >= pi('results-appear') && p <= pi('agent-routed');
   const showAgents = p >= pi('agents-appear') && p <= pi('agent-routed');
   const isRouted = phase === 'agent-routed';
@@ -599,6 +603,124 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
                   <span className="text-white/40">{'}'}</span>
                 </div>
               </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── 화면: MainOrchestrator 구조 소개 ── */}
+        <AnimatePresence mode="wait">
+          {showOrchestratorIntro && (
+            <motion.div key="orchestrator-intro" className="absolute inset-0 flex flex-col items-center justify-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              {/* 타이틀 */}
+              <motion.span
+                className="text-4xl text-white font-bold mb-12"
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, duration: 0.4 }}
+              >
+                MainOrchestrator 구조
+              </motion.span>
+
+              {/* 메인 다이어그램 */}
+              <div className="flex items-center gap-8">
+                {/* 왼쪽: 파싱된 의도 */}
+                <motion.div
+                  className="flex flex-col items-center gap-3"
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.2, duration: 0.4 }}
+                >
+                  <span className="text-lg text-white/50">파싱된 의도</span>
+                  <div
+                    className="rounded-2xl px-6 py-4"
+                    style={{
+                      background: 'rgba(59,130,246,0.15)',
+                      border: '2px solid rgba(59,130,246,0.4)',
+                    }}
+                  >
+                    <span className="text-xl text-blue-400 font-semibold">intent: "search"</span>
+                  </div>
+                </motion.div>
+
+                {/* 화살표 1 */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.4, duration: 0.3 }}
+                >
+                  <span className="text-3xl text-white/30">→</span>
+                </motion.div>
+
+                {/* 가운데: MainOrchestrator */}
+                <motion.div
+                  className="rounded-3xl p-8 flex flex-col items-center gap-6"
+                  style={{
+                    background: 'rgba(255,255,255,0.05)',
+                    border: '3px solid rgba(168,85,247,0.5)',
+                    boxShadow: '0 0 40px rgba(168,85,247,0.2)',
+                  }}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.3, duration: 0.5 }}
+                >
+                  <span className="text-2xl text-purple-400 font-bold">MainOrchestrator</span>
+                  <div className="flex flex-col gap-2 text-lg text-white/60">
+                    <span>• 의도 분석</span>
+                    <span>• 에이전트 선택</span>
+                    <span>• 라우팅 결정</span>
+                  </div>
+                </motion.div>
+
+                {/* 화살표 2 */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.6, duration: 0.3 }}
+                >
+                  <span className="text-3xl text-white/30">→</span>
+                </motion.div>
+
+                {/* 오른쪽: 서브 에이전트들 */}
+                <motion.div
+                  className="flex flex-col gap-3"
+                  initial={{ opacity: 0, x: 30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.5, duration: 0.4 }}
+                >
+                  <span className="text-lg text-white/50 text-center mb-2">서브 에이전트</span>
+                  {[
+                    { name: 'SearchAgent', color: '#3b82f6', highlight: true },
+                    { name: 'FittingAgent', color: '#10b981', highlight: false },
+                    { name: 'CommerceAgent', color: '#f59e0b', highlight: false },
+                    { name: 'GeneralAgent', color: '#8b5cf6', highlight: false },
+                  ].map((agent, i) => (
+                    <motion.div
+                      key={agent.name}
+                      className="rounded-xl px-5 py-2 text-center"
+                      style={{
+                        background: agent.highlight ? `${agent.color}25` : 'rgba(255,255,255,0.03)',
+                        border: agent.highlight ? `2px solid ${agent.color}` : '1px solid rgba(255,255,255,0.1)',
+                        boxShadow: agent.highlight ? `0 0 15px ${agent.color}40` : 'none',
+                      }}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: agent.highlight ? 1 : 0.5, x: 0 }}
+                      transition={{ delay: 0.6 + i * 0.1, duration: 0.3 }}
+                    >
+                      <span
+                        className="text-base font-medium"
+                        style={{ color: agent.highlight ? agent.color : 'rgba(255,255,255,0.5)' }}
+                      >
+                        {agent.name}
+                      </span>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
