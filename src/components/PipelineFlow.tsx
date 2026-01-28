@@ -610,117 +610,77 @@ export function PipelineFlow({ onComplete, onPhaseChange }: { onComplete?: () =>
         {/* ── 화면: MainOrchestrator 구조 소개 ── */}
         <AnimatePresence mode="wait">
           {showOrchestratorIntro && (
-            <motion.div key="orchestrator-intro" className="absolute inset-0 flex flex-col items-center justify-center"
+            <motion.div key="orchestrator-intro" className="absolute inset-0 flex flex-col items-center justify-center gap-12"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              {/* 타이틀 */}
-              <motion.span
-                className="text-4xl text-white font-bold mb-12"
-                initial={{ opacity: 0, y: -20 }}
+              {/* 상단: MainOrchestrator */}
+              <motion.div
+                className="rounded-3xl px-16 py-8 flex flex-col items-center gap-4"
+                style={{
+                  background: 'rgba(168,85,247,0.1)',
+                  border: '3px solid rgba(168,85,247,0.5)',
+                  boxShadow: '0 0 50px rgba(168,85,247,0.25)',
+                }}
+                initial={{ opacity: 0, y: -30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1, duration: 0.4 }}
               >
-                MainOrchestrator 구조
-              </motion.span>
+                <span className="text-4xl text-purple-400 font-bold">MainOrchestrator</span>
+                <div className="flex flex-col items-center gap-1 text-xl text-white/60">
+                  <span>의도 분석 • 에이전트 선택 • 라우팅 결정</span>
+                </div>
+              </motion.div>
 
-              {/* 메인 다이어그램 */}
-              <div className="flex items-center gap-8">
-                {/* 왼쪽: 파싱된 의도 */}
-                <motion.div
-                  className="flex flex-col items-center gap-3"
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2, duration: 0.4 }}
-                >
-                  <span className="text-lg text-white/50">파싱된 의도</span>
-                  <div
-                    className="rounded-2xl px-6 py-4"
+              {/* 화살표 */}
+              <motion.div className="flex justify-center"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.3 }}
+              >
+                <svg width="1100" height="100" viewBox="0 0 1100 100">
+                  {AGENTS.map((agent, i) => {
+                    const cx = 137 + i * 275;
+                    return (
+                      <motion.g key={agent.key}>
+                        <motion.line x1="550" y1="0" x2={cx} y2="84"
+                          stroke="rgba(255,255,255,0.15)"
+                          strokeWidth="2"
+                          strokeDasharray="10 7"
+                          initial={{ pathLength: 0, opacity: 0 }}
+                          animate={{ pathLength: 1, opacity: 1 }}
+                          transition={{ duration: 0.4, delay: 0.4 + i * 0.08 }}
+                        />
+                        <motion.polygon points={`${cx - 9},${70} ${cx},${92} ${cx + 9},${70}`}
+                          fill="rgba(255,255,255,0.15)"
+                          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 + i * 0.08 }}
+                        />
+                      </motion.g>
+                    );
+                  })}
+                </svg>
+              </motion.div>
+
+              {/* 하단: 에이전트 카드 */}
+              <motion.div className="flex gap-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.3 }}>
+                {AGENTS.map((agent, i) => (
+                  <motion.div key={agent.key}
+                    className="flex flex-col items-center gap-3 rounded-2xl px-6 py-6"
                     style={{
-                      background: 'rgba(59,130,246,0.15)',
-                      border: '2px solid rgba(59,130,246,0.4)',
+                      width: 200,
+                      background: 'rgba(255,255,255,0.03)',
+                      border: '2px solid rgba(255,255,255,0.08)',
                     }}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.6 + i * 0.1, type: 'spring', stiffness: 120, damping: 14 }}
                   >
-                    <span className="text-xl text-blue-400 font-semibold">intent: "search"</span>
-                  </div>
-                </motion.div>
-
-                {/* 화살표 1 */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.4, duration: 0.3 }}
-                >
-                  <span className="text-3xl text-white/30">→</span>
-                </motion.div>
-
-                {/* 가운데: MainOrchestrator */}
-                <motion.div
-                  className="rounded-3xl p-8 flex flex-col items-center gap-6"
-                  style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '3px solid rgba(168,85,247,0.5)',
-                    boxShadow: '0 0 40px rgba(168,85,247,0.2)',
-                  }}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.3, duration: 0.5 }}
-                >
-                  <span className="text-2xl text-purple-400 font-bold">MainOrchestrator</span>
-                  <div className="flex flex-col gap-2 text-lg text-white/60">
-                    <span>• 의도 분석</span>
-                    <span>• 에이전트 선택</span>
-                    <span>• 라우팅 결정</span>
-                  </div>
-                </motion.div>
-
-                {/* 화살표 2 */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.6, duration: 0.3 }}
-                >
-                  <span className="text-3xl text-white/30">→</span>
-                </motion.div>
-
-                {/* 오른쪽: 서브 에이전트들 */}
-                <motion.div
-                  className="flex flex-col gap-3"
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.5, duration: 0.4 }}
-                >
-                  <span className="text-lg text-white/50 text-center mb-2">서브 에이전트</span>
-                  {[
-                    { name: 'SearchAgent', color: '#3b82f6', highlight: true },
-                    { name: 'FittingAgent', color: '#10b981', highlight: false },
-                    { name: 'CommerceAgent', color: '#f59e0b', highlight: false },
-                    { name: 'GeneralAgent', color: '#8b5cf6', highlight: false },
-                  ].map((agent, i) => (
-                    <motion.div
-                      key={agent.name}
-                      className="rounded-xl px-5 py-2 text-center"
-                      style={{
-                        background: agent.highlight ? `${agent.color}25` : 'rgba(255,255,255,0.03)',
-                        border: agent.highlight ? `2px solid ${agent.color}` : '1px solid rgba(255,255,255,0.1)',
-                        boxShadow: agent.highlight ? `0 0 15px ${agent.color}40` : 'none',
-                      }}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: agent.highlight ? 1 : 0.5, x: 0 }}
-                      transition={{ delay: 0.6 + i * 0.1, duration: 0.3 }}
-                    >
-                      <span
-                        className="text-base font-medium"
-                        style={{ color: agent.highlight ? agent.color : 'rgba(255,255,255,0.5)' }}
-                      >
-                        {agent.name}
-                      </span>
-                    </motion.div>
-                  ))}
-                </motion.div>
-              </div>
+                    <span className="text-5xl">{agent.icon}</span>
+                    <span className="text-xl font-semibold text-white/85">{agent.label}</span>
+                    <span className="text-sm text-white/50">{agent.desc}</span>
+                  </motion.div>
+                ))}
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
