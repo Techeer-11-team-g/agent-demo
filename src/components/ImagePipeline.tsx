@@ -2,7 +2,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useCallback } from 'react';
 
 type Phase =
-  | 'idle'
   | 'upload'
   | 'vision-result'
   | 'celery-start'
@@ -13,7 +12,7 @@ type Phase =
   | 'celery-search';
 
 const PHASE_ORDER: Phase[] = [
-  'idle', 'upload',
+  'upload',
   'vision-result',
   'celery-start', 'celery-crop', 'celery-requeue', 'celery-greenlets',
   'celery-process', 'celery-search',
@@ -84,7 +83,6 @@ const PHASE_LABEL: Record<Phase, string> = {
 };
 
 const PHASE_DESC: Record<Phase, string> = {
-  'idle': '',
   'upload': '이미지 업로드',
   'vision-result': 'Vision API 분석',
   'celery-start': 'Celery Worker 시작',
